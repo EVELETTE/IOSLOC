@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F9FF"/>
+      <stop offset="100%" stop-color="#F0F0F5"/>
+    </linearGradient>
+    
+    <filter id="blurFilter" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="50" />
+    </filter>
+    
+    <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#000" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="800" fill="url(#bgGradient)"/>
+
+  <!-- Decorative blurred circles -->
+  <circle cx="150" cy="700" r="150" fill="#00C7FF" filter="url(#blurFilter)" opacity="0.4"/>
+  <circle cx="1050" cy="100" r="200" fill="#FF2D55" filter="url(#blurFilter)" opacity="0.3"/>
+  <circle cx="900" cy="700" r="180" fill="#AF52DE" filter="url(#blurFilter)" opacity="0.25"/>
+
+  <!-- Title text -->
+  <text x="600" y="80" font-size="48" font-weight="bold" text-anchor="middle" fill="#333333" font-family="system-ui, -apple-system, sans-serif">
+    Installer IOSLOC
+  </text>
+
+  <!-- Left side: IOSLOC app icon representation -->
+  <g transform="translate(200, 250)" filter="url(#dropShadow)">
+    <!-- App icon background -->
+    <rect width="200" height="200" rx="50" fill="#F0F0F5" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>
+    
+    <!-- Glassmorphic effect -->
+    <rect width="200" height="200" rx="50" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" opacity="0.7"/>
+    
+    <!-- Colorful blobs inside icon -->
+    <circle cx="50" cy="150" r="70" fill="#00C7FF" opacity="0.3" filter="url(#blurFilter)"/>
+    <circle cx="150" cy="80" r="60" fill="#FF2D55" opacity="0.3" filter="url(#blurFilter)"/>
+    
+    <!-- iPhone shape inside -->
+    <g transform="translate(50, 40)">
+      <rect width="100" height="130" rx="15" fill="rgba(255,255,255,0.6)" stroke="rgba(255,255,255,0.8)" stroke-width="2"/>
+      <circle cx="50" cy="25" r="8" fill="rgba(0,0,0,0.1)"/>
+    </g>
+    
+    <!-- GPS pin -->
+    <g transform="translate(120, 130)">
+      <path d="M 0,-30 C -15,-30 -25,-20 -25,-10 C -25,5 0,35 0,35 C 0,35 25,5 25,-10 C 25,-20 15,-30 0,-30 Z" 
+            fill="#FF2D55" opacity="0.8"/>
+      <circle cx="0" cy="-10" r="6" fill="rgba(255,255,255,0.9)"/>
+    </g>
+  </g>
+
+  <!-- Center: Arrow -->
+  <g transform="translate(500, 350)">
+    <!-- Arrow shaft -->
+    <line x1="0" y1="0" x2="200" y2="0" stroke="#333333" stroke-width="6" stroke-linecap="round"/>
+    
+    <!-- Arrow head -->
+    <polygon points="200,0 175,-15 175,15" fill="#333333"/>
+    
+    <!-- Arrow glow effect -->
+    <circle cx="100" cy="0" r="30" fill="#5856D6" opacity="0.1" filter="url(#blurFilter)"/>
+  </g>
+
+  <!-- Right side: Applications folder -->
+  <g transform="translate(900, 250)" filter="url(#dropShadow)">
+    <!-- Folder background -->
+    <rect width="200" height="200" rx="20" fill="#E8E8ED" stroke="rgba(200,200,200,0.5)" stroke-width="3"/>
+    
+    <!-- Folder tab -->
+    <rect x="10" y="10" width="80" height="40" rx="8" fill="#D0D0D8" stroke="rgba(200,200,200,0.5)" stroke-width="2"/>
+    
+    <!-- Folder label -->
+    <text x="100" y="135" font-size="32" font-weight="600" text-anchor="middle" fill="#333333" font-family="system-ui, -apple-system, sans-serif">
+      Applications
+    </text>
+    
+    <!-- Folder shine effect -->
+    <rect width="200" height="200" rx="20" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2" opacity="0.5"/>
+  </g>
+
+  <!-- Instruction text at bottom -->
+  <text x="600" y="700" font-size="24" text-anchor="middle" fill="#666666" font-family="system-ui, -apple-system, sans-serif">
+    Transférez IOSLOC vers le dossier Applications
+  </text>
+
+  <!-- Small subtitle -->
+  <text x="600" y="740" font-size="16" text-anchor="middle" fill="#999999" font-family="system-ui, -apple-system, sans-serif">
+    Cliquez et glissez-déposez l'application pour terminer l'installation
+  </text>
+</svg>

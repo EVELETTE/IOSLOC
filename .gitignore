@@ -1,0 +1,44 @@
+# .NET build artifacts
+bin/
+obj/
+publish/
+dist/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+
+# App bundle binaries (keep the bundle structure, not the compiled binaries)
+NativeApp/iOSLocationSimulatorMac/IOSLOC.app/Contents/MacOS/iOSLocationSimulatorMac
+NativeApp/iOSLocationSimulatorMac/IOSLOC.app/Contents/MacOS/iOSLocationSimulatorMac.dll
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Icon build intermediates
+Assets/icon.iconset/
+
+# Logs
+*.log

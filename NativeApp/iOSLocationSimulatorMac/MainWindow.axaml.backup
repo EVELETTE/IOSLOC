@@ -1,0 +1,776 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:mapsui="clr-namespace:Mapsui.UI.Avalonia;assembly=Mapsui.UI.Avalonia"
+        xmlns:vm="clr-namespace:iOSLocationSimulatorMac.ViewModels"
+        xmlns:local="clr-namespace:iOSLocationSimulatorMac"
+        mc:Ignorable="d" d:DesignWidth="1400" d:DesignHeight="900"
+        x:Class="iOSLocationSimulatorMac.MainWindow"
+        Title="iOS Location Simulator"
+        Width="1400" Height="900"
+        MinWidth="1200" MinHeight="700"
+        TransparencyLevelHint="AcrylicBlur"
+        Background="Transparent"
+        ExtendClientAreaToDecorationsHint="True">
+    
+    <Window.DataContext>
+        <vm:MainWindowViewModel/>
+    </Window.DataContext>
+    
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Space" Command="{Binding PauseSimulationCommand}"/>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding StartSimulationCommand}"/>
+        <KeyBinding Gesture="Ctrl+Q" Command="{Binding StopSimulationCommand}"/>
+        <KeyBinding Gesture="R" Command="{Binding ClearLocationCommand}"/>
+        <KeyBinding Gesture="L" Command="{Binding SetLocationCommand}"/>
+        <KeyBinding Gesture="Cmd+S" Command="{Binding SaveFavoriteCommand}"/>
+        <KeyBinding Gesture="Cmd+D" Command="{Binding StartTunnelCommand}"/>
+        <KeyBinding Gesture="Cmd+Shift+D" Command="{Binding StopTunnelCommand}"/>
+        <KeyBinding Gesture="F5" Command="{Binding RefreshDevicesCommand}"/>
+        <KeyBinding Gesture="Cmd+R" Command="{Binding RefreshDevicesCommand}"/>
+        <KeyBinding Gesture="Cmd+1" Command="{Binding SetTransportModeCommand}" CommandParameter="0"/>
+        <KeyBinding Gesture="Cmd+2" Command="{Binding SetTransportModeCommand}" CommandParameter="1"/>
+        <KeyBinding Gesture="Cmd+3" Command="{Binding SetTransportModeCommand}" CommandParameter="2"/>
+        <KeyBinding Gesture="Cmd+T" Command="{Binding ToggleThemeCommand}"/>
+        <KeyBinding Gesture="Cmd+I" Command="{Binding ImportGPXCommand}"/>
+        <KeyBinding Gesture="Cmd+E" Command="{Binding ExportGPXCommand}"/>
+        <KeyBinding Gesture="A" Command="{Binding SelectPointACommand}"/>
+        <KeyBinding Gesture="B" Command="{Binding SelectPointBCommand}"/>
+        <KeyBinding Gesture="C" Command="{Binding ClearRouteCommand}"/>
+        <KeyBinding Gesture="D1" Command="{Binding SetTransportModeCommand}" CommandParameter="0"/>
+        <KeyBinding Gesture="D2" Command="{Binding SetTransportModeCommand}" CommandParameter="1"/>
+        <KeyBinding Gesture="D3" Command="{Binding SetTransportModeCommand}" CommandParameter="2"/>
+        <KeyBinding Gesture="Cmd+Shift+H" Command="{Binding ClearHistoryCommand}"/>
+    </Window.KeyBindings>
+    
+    <!-- Background avec gradient moderne -->
+    <Panel>
+        <Panel.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#0F172A" Offset="0"/>
+                <GradientStop Color="#1E293B" Offset="0.5"/>
+                <GradientStop Color="#0F172A" Offset="1"/>
+            </LinearGradientBrush>
+        </Panel.Background>
+        
+        <!-- Grid principal -->
+        <Grid ColumnDefinitions="420,*" Margin="0,40,0,0">
+        <!-- Panneau gauche - Contrôles -->
+        <Border Grid.Column="0" Background="#161b22" BorderBrush="#30363d" BorderThickness="0,0,1,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="12" Margin="16">
+                    <!-- En-tête avec logo -->
+                    <Border CornerRadius="12" Padding="16" Margin="0,0,0,8">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                <GradientStop Color="#238636" Offset="0"/>
+                                <GradientStop Color="#1f6feb" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="📍 iOS Location Simulator" 
+                                       FontSize="22" FontWeight="Bold" 
+                                       Foreground="White" HorizontalAlignment="Center"/>
+                            <TextBlock Text="GPS Spoofer pour iPhone" 
+                                       FontSize="12" Foreground="#ffffffbb" 
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Statut système -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#30363d" BorderThickness="1">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="⚡" FontSize="16"/>
+                                    <TextBlock Text="État du système" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Command="{Binding ToggleThemeCommand}"
+                                        Background="Transparent" BorderThickness="0" Padding="6" Cursor="Hand"
+                                        ToolTip.Tip="Changer le thème (Cmd+T)">
+                                    <TextBlock Text="{Binding IsDarkTheme, Converter={x:Static local:ThemeIconConverter.Instance}}" FontSize="18"/>
+                                </Button>
+                            </Grid>
+                            <Border Background="#0d1117" CornerRadius="6" Padding="10">
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Border Background="#30363d" CornerRadius="4" Padding="6,3">
+                                            <TextBlock Text="{Binding TunnelStatus}" Foreground="White" FontSize="12"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding DeviceStatus}" Foreground="#8b949e" FontSize="12"/>
+                                    <TextBlock Text="{Binding StatusText}" Foreground="#6e7681" FontSize="11" FontStyle="Italic"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Service Tunnel -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#30363d" BorderThickness="1">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="🔗" FontSize="16"/>
+                                <TextBlock Text="Service Tunnel" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                            </StackPanel>
+                            <TextBlock Text="Requis pour iOS 17+. Le tunnel établit une connexion sécurisée avec votre appareil." 
+                                       Foreground="#8b949e" FontSize="11" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="▶  Démarrer" Command="{Binding StartTunnelCommand}"
+                                        Background="#238636" Foreground="White" Padding="16,10" FontWeight="SemiBold"/>
+                                <Button Content="⏹  Arrêter" Command="{Binding StopTunnelCommand}"
+                                        Background="#da3633" Foreground="White" Padding="16,10" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <Border Background="#f0883e22" CornerRadius="6" Padding="8">
+                                <TextBlock Text="🔐 Mot de passe administrateur requis" 
+                                           Foreground="#f0883e" FontSize="11"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Appareils connectés -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#30363d" BorderThickness="1">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="📱" FontSize="16"/>
+                                    <TextBlock Text="Appareils" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="🔄 Actualiser" Command="{Binding RefreshDevicesCommand}"
+                                        Background="#30363d" Foreground="#c9d1d9" Padding="10,5" FontSize="11"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Devices}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#0d1117" CornerRadius="8" Padding="12" Margin="0,4" 
+                                                BorderBrush="#238636" BorderThickness="1">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <TextBlock Grid.Column="0" Text="✅" FontSize="18" Margin="0,0,10,0"/>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding DeviceName}" Foreground="#c9d1d9" FontWeight="SemiBold"/>
+                                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                                        <Run Text="iOS "/>
+                                                        <Run Text="{Binding ProductVersion}"/>
+                                                        <Run Text=" • "/>
+                                                        <Run Text="{Binding ProductType}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="Aucun appareil détecté" Foreground="#6e7681" FontSize="11" 
+                                       IsVisible="{Binding IsDeviceNotConnected}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Position GPS -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#30363d" BorderThickness="1">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="🎯" FontSize="16"/>
+                                <TextBlock Text="Position GPS" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                            </StackPanel>
+                            
+                            <!-- Recherche d'adresse -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Grid.Column="0" Text="{Binding SearchAddress}"
+                                         Watermark="🔍 Rechercher une adresse..."
+                                         Background="#0d1117" Foreground="#c9d1d9" Padding="10"/>
+                                <Button Grid.Column="1" Content="Chercher" Command="{Binding SearchAddressCommand}"
+                                        Background="#1f6feb" Foreground="White" Margin="8,0,0,0" Padding="12,10"/>
+                            </Grid>
+                            
+                            <!-- Coordonnées -->
+                            <Grid ColumnDefinitions="*,*">
+                                <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                    <TextBlock Text="Latitude" Foreground="#8b949e" FontSize="11" Margin="0,0,0,4"/>
+                                    <TextBox Text="{Binding Latitude}" Background="#0d1117" Foreground="#c9d1d9" Padding="10"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                    <TextBlock Text="Longitude" Foreground="#8b949e" FontSize="11" Margin="0,0,0,4"/>
+                                    <TextBox Text="{Binding Longitude}" Background="#0d1117" Foreground="#c9d1d9" Padding="10"/>
+                                </StackPanel>
+                            </Grid>
+                            
+                            <!-- Boutons d'action -->
+                            <Grid ColumnDefinitions="*,*">
+                                <Button Grid.Column="0" Content="📍 Appliquer" Command="{Binding SetLocationCommand}"
+                                        Background="#238636" Foreground="White" Padding="10,12" FontWeight="SemiBold"
+                                        HorizontalContentAlignment="Center" Margin="0,0,4,0"/>
+                                <Button Grid.Column="1" Content="🔄 Réinitialiser" Command="{Binding ClearLocationCommand}"
+                                        Background="#da3633" Foreground="White" Padding="10,12" FontWeight="SemiBold"
+                                        HorizontalContentAlignment="Center" Margin="4,0,0,0"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Import/Export GPX -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#f0883e" BorderThickness="1">
+                        <StackPanel Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="🗺️" FontSize="16"/>
+                                <TextBlock Text="Fichiers GPX" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                            </StackPanel>
+                            
+                            <TextBlock Text="Importez, exportez et rejouez des trajets GPS au format GPX standard." 
+                                       Foreground="#8b949e" FontSize="11" TextWrapping="Wrap"/>
+                            
+                            <Grid ColumnDefinitions="*,*,*">
+                                <Button Grid.Column="0" Content="📥 Import" Command="{Binding ImportGPXCommand}"
+                                        Background="#238636" Foreground="White" Padding="8,10" Margin="0,0,4,0"
+                                        HorizontalContentAlignment="Center" FontSize="11"
+                                        ToolTip.Tip="Charger un fichier GPX"/>
+                                <Button Grid.Column="1" Content="📤 Export" Command="{Binding ExportGPXCommand}"
+                                        Background="#1f6feb" Foreground="White" Padding="8,10" Margin="2,0"
+                                        HorizontalContentAlignment="Center" FontSize="11"
+                                        ToolTip.Tip="Exporter l'historique en GPX"/>
+                                <Button Grid.Column="2" Content="🎬 Replay" Command="{Binding ReplayGPXCommand}"
+                                        Background="#f0883e" Foreground="White" Padding="8,10" Margin="4,0,0,0"
+                                        HorizontalContentAlignment="Center" FontSize="11"
+                                        ToolTip.Tip="Rejouer un trajet GPX"/>
+                            </Grid>
+                            
+                            <TextBlock Text="💡 Compatible avec tous les fichiers GPX standard (waypoints, tracks)" 
+                                       Foreground="#6e7681" FontSize="10" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Planification de trajet -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#1f6feb" BorderThickness="2">
+                        <StackPanel Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="🚀" FontSize="16"/>
+                                <TextBlock Text="Planification de Trajet" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                            </StackPanel>
+                            
+                            <TextBlock Text="Définissez un point A et un point B sur la carte pour visualiser le trajet selon votre mode de transport." 
+                                       Foreground="#8b949e" FontSize="11" TextWrapping="Wrap"/>
+                            
+                            <Grid ColumnDefinitions="*,*,*">
+                                <Button Grid.Column="0" Content="🟢 Point A" Command="{Binding SelectPointACommand}"
+                                        Background="#238636" Foreground="White" Padding="10,12" Margin="0,0,4,0"
+                                        HorizontalContentAlignment="Center" FontWeight="SemiBold"
+                                        ToolTip.Tip="Cliquez sur la carte pour le point de départ"/>
+                                <Button Grid.Column="1" Content="🔴 Point B" Command="{Binding SelectPointBCommand}"
+                                        Background="#da3633" Foreground="White" Padding="10,12" Margin="2,0"
+                                        HorizontalContentAlignment="Center" FontWeight="SemiBold"
+                                        ToolTip.Tip="Cliquez sur la carte pour l'arrivée"/>
+                                <Button Grid.Column="2" Content="🗑️ Effacer" Command="{Binding ClearRouteCommand}"
+                                        Background="#6e7681" Foreground="White" Padding="10,12" Margin="4,0,0,0"
+                                        HorizontalContentAlignment="Center" FontWeight="SemiBold"
+                                        ToolTip.Tip="Supprimer le trajet"/>
+                            </Grid>
+                            
+                            <TextBlock Text="💡 Le trajet s'adapte automatiquement selon votre mode de transport (piéton, transport, voiture)" 
+                                       Foreground="#6e7681" FontSize="10" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Emplacements rapides -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#30363d" BorderThickness="1">
+                        <StackPanel Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="⚡" FontSize="16"/>
+                                <TextBlock Text="Destinations rapides" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                            </StackPanel>
+                            <WrapPanel>
+                                <Button Content="🗼 Paris" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="paris" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🗽 New York" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="newyork" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🎡 Londres" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="london" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🗼 Tokyo" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="tokyo" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🏙 Dubai" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="dubai" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🌉 Sydney" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="sydney" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🏛 Rome" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="rome" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🗿 Los Angeles" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="losangeles" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🌸 Hong Kong" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="hongkong" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🏔 Singapour" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="singapore" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🌴 Miami" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="miami" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                                <Button Content="🏰 Berlin" Command="{Binding QuickLocationCommand}" 
+                                        CommandParameter="berlin" Margin="3" Padding="10,6"
+                                        Background="#30363d" Foreground="#c9d1d9" FontSize="11"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Favoris personnels -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#a371f7" BorderThickness="1">
+                        <StackPanel Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="⭐" FontSize="16"/>
+                                <TextBlock Text="Mes favoris" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                            </StackPanel>
+                            
+                            <!-- Ajouter aux favoris -->
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Grid.Column="0" Text="{Binding NewFavoriteName}"
+                                         Watermark="Nom du favori..."
+                                         Background="#0d1117" Foreground="#c9d1d9" Padding="8" FontSize="11"/>
+                                <Button Grid.Column="1" Content="➕ Sauvegarder" Command="{Binding SaveFavoriteCommand}"
+                                        Background="#a371f7" Foreground="White" Margin="6,0,0,0" Padding="10,8" FontSize="11"/>
+                            </Grid>
+                            
+                            <!-- Liste des favoris -->
+                            <ItemsControl ItemsSource="{Binding Favorites}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#0d1117" CornerRadius="6" Padding="8" Margin="0,3"
+                                                BorderBrush="#30363d" BorderThickness="1">
+                                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding Name}" Foreground="#c9d1d9" FontWeight="SemiBold" FontSize="12"/>
+                                                    <TextBlock Foreground="#6e7681" FontSize="10">
+                                                        <Run Text="{Binding Latitude, StringFormat='{}{0:F4}'}"/>
+                                                        <Run Text=", "/>
+                                                        <Run Text="{Binding Longitude, StringFormat='{}{0:F4}'}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="📍" 
+                                                        Command="{Binding $parent[ItemsControl].DataContext.LoadFavoriteCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="#238636" Foreground="White" 
+                                                        Padding="8,4" Margin="4,0" FontSize="12"
+                                                        ToolTip.Tip="Charger cette position"/>
+                                                <Button Grid.Column="2" Content="🗑️" 
+                                                        Command="{Binding $parent[ItemsControl].DataContext.RemoveFavoriteCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Background="#da3633" Foreground="White" 
+                                                        Padding="8,4" FontSize="12"
+                                                        ToolTip.Tip="Supprimer"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            
+                            <TextBlock Text="Aucun favori sauvegardé" Foreground="#6e7681" FontSize="11" 
+                                       IsVisible="{Binding !Favorites.Count}" HorizontalAlignment="Center" Margin="0,4"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- SIMULATION DE DÉPLACEMENT -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#1f6feb" BorderThickness="2">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="🚀" FontSize="16"/>
+                                <TextBlock Text="Simulation de déplacement" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                            </StackPanel>
+                            
+                            <TextBlock Text="Simulez un trajet réaliste entre deux points avec différents modes de transport." 
+                                       Foreground="#8b949e" FontSize="11" TextWrapping="Wrap"/>
+                            
+                            <!-- Mode de transport -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Mode de transport" Foreground="#8b949e" FontSize="11"/>
+                                <Grid ColumnDefinitions="*,*,*">
+                                    <Button Grid.Column="0" Content="🚶 À pied" 
+                                            Command="{Binding SetTransportModeCommand}" CommandParameter="0"
+                                            Background="{Binding SelectedTransportMode, Converter={x:Static local:TransportModeConverter.Instance}, ConverterParameter=0}"
+                                            Foreground="White" Padding="8,10" Margin="0,0,4,0"
+                                            HorizontalContentAlignment="Center" FontSize="12"/>
+                                    <Button Grid.Column="1" Content="🚇 Transport" 
+                                            Command="{Binding SetTransportModeCommand}" CommandParameter="1"
+                                            Background="{Binding SelectedTransportMode, Converter={x:Static local:TransportModeConverter.Instance}, ConverterParameter=1}"
+                                            Foreground="White" Padding="8,10" Margin="2,0"
+                                            HorizontalContentAlignment="Center" FontSize="12"/>
+                                    <Button Grid.Column="2" Content="🚗 Voiture" 
+                                            Command="{Binding SetTransportModeCommand}" CommandParameter="2"
+                                            Background="{Binding SelectedTransportMode, Converter={x:Static local:TransportModeConverter.Instance}, ConverterParameter=2}"
+                                            Foreground="White" Padding="8,10" Margin="4,0,0,0"
+                                            HorizontalContentAlignment="Center" FontSize="12"/>
+                                </Grid>
+                            </StackPanel>
+                            
+                            <!-- Vitesse personnalisée -->
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="Vitesse de simulation" Foreground="#8b949e" FontSize="11"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding SpeedMultiplierText}" Foreground="#58a6ff" FontWeight="SemiBold" FontSize="12"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <TextBlock Grid.Column="0" Text="0.5x" Foreground="#6e7681" FontSize="10" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Slider Grid.Column="1" 
+                                            Value="{Binding SpeedMultiplier}"
+                                            Minimum="0.5" Maximum="10" 
+                                            TickFrequency="0.5"
+                                            IsSnapToTickEnabled="True"
+                                            Foreground="#1f6feb"/>
+                                    <TextBlock Grid.Column="2" Text="10x" Foreground="#6e7681" FontSize="10" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </Grid>
+                                <TextBlock Text="💡 Ajustez la vitesse de déplacement (0.5x = lent, 10x = très rapide)" 
+                                           Foreground="#6e7681" FontSize="10" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            
+                            <!-- Destination -->
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="Destination" Foreground="#8b949e" FontSize="11"/>
+                                    <Button Grid.Column="1" Content="↔️ Inverser" Command="{Binding SwapLocationsCommand}"
+                                            Background="Transparent" Foreground="#1f6feb" Padding="4,2" FontSize="10"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,*">
+                                    <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                        <TextBlock Text="Lat. arrivée" Foreground="#6e7681" FontSize="10" Margin="0,0,0,2"/>
+                                        <TextBox Text="{Binding DestinationLatitude}" Background="#0d1117" Foreground="#c9d1d9" Padding="8" FontSize="12"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                        <TextBlock Text="Lon. arrivée" Foreground="#6e7681" FontSize="10" Margin="0,0,0,2"/>
+                                        <TextBox Text="{Binding DestinationLongitude}" Background="#0d1117" Foreground="#c9d1d9" Padding="8" FontSize="12"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                            
+                            <!-- Temps estimé -->
+                            <Border Background="#0d1117" CornerRadius="6" Padding="10">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="⏱️" FontSize="12"/>
+                                        <TextBlock Text="Durée estimée:" Foreground="#8b949e" FontSize="12"/>
+                                        <TextBlock Text="{Binding EstimatedTime}" Foreground="#58a6ff" FontWeight="SemiBold" FontSize="12"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding TransportModeName}" Foreground="#6e7681" FontSize="11"/>
+                                </Grid>
+                            </Border>
+                            
+                            <!-- Barre de progression -->
+                            <StackPanel Spacing="4" IsVisible="{Binding IsSimulating}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="Progression" Foreground="#8b949e" FontSize="11"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding SimulationStatus}" Foreground="#58a6ff" FontSize="11"/>
+                                </Grid>
+                                <Border Background="#30363d" CornerRadius="4" Height="8">
+                                    <Border Background="#238636" CornerRadius="4" 
+                                            HorizontalAlignment="Left"
+                                            Width="{Binding SimulationProgress, Converter={x:Static local:ProgressToWidthConverter.Instance}}"/>
+                                </Border>
+                            </StackPanel>
+                            
+                            <!-- Statistiques temps réel -->
+                            <Border Background="#0d1117" CornerRadius="8" Padding="12" IsVisible="{Binding IsSimulating}"
+                                    BorderBrush="#238636" BorderThickness="1">
+                                <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*,*">
+                                    <!-- Vitesse -->
+                                    <StackPanel Grid.Row="0" Grid.Column="0" HorizontalAlignment="Center" Margin="4">
+                                        <TextBlock Text="🏃 Vitesse" Foreground="#6e7681" FontSize="10" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding CurrentSpeed}" Foreground="#58a6ff" 
+                                                   FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                    
+                                    <!-- Distance restante -->
+                                    <StackPanel Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" Margin="4">
+                                        <TextBlock Text="📏 Restant" Foreground="#6e7681" FontSize="10" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding DistanceRemaining}" Foreground="#f0883e" 
+                                                   FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                    
+                                    <!-- Distance parcourue -->
+                                    <StackPanel Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center" Margin="4">
+                                        <TextBlock Text="✅ Parcouru" Foreground="#6e7681" FontSize="10" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{Binding DistanceTravelled}" Foreground="#238636" 
+                                                   FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            
+                            <!-- Boutons Start/Pause/Stop -->
+                            <Grid ColumnDefinitions="*,Auto,*">
+                                <Button Grid.Column="0" Content="🚀 Démarrer trajet" 
+                                        Command="{Binding StartSimulationCommand}"
+                                        IsEnabled="{Binding IsNotSimulating}"
+                                        Background="#238636" Foreground="White" 
+                                        Padding="10,12" FontWeight="SemiBold"
+                                        HorizontalContentAlignment="Center" Margin="0,0,4,0"/>
+                                <Button Grid.Column="1" 
+                                        Content="{Binding IsPaused, Converter={x:Static local:PauseButtonConverter.Instance}}"
+                                        Command="{Binding PauseSimulationCommand}"
+                                        IsEnabled="{Binding IsSimulating}"
+                                        Background="#f0883e" Foreground="White" 
+                                        Padding="10,12" FontWeight="SemiBold"
+                                        HorizontalContentAlignment="Center" Margin="2,0"/>
+                                <Button Grid.Column="2" Content="⏹️ Arrêter" 
+                                        Command="{Binding StopSimulationCommand}"
+                                        IsEnabled="{Binding IsSimulating}"
+                                        Background="#da3633" Foreground="White" 
+                                        Padding="10,12" FontWeight="SemiBold"
+                                        HorizontalContentAlignment="Center" Margin="4,0,0,0"/>
+                            </Grid>
+                            
+                            <TextBlock Text="💡 Le déplacement simulera un trajet réaliste avec des mises à jour de position progressives." 
+                                       Foreground="#6e7681" FontSize="10" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Journal des logs -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#30363d" BorderThickness="1">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="📋" FontSize="16"/>
+                                    <TextBlock Text="Journal" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="📋 Copier" Command="{Binding CopyLogsCommand}"
+                                        Background="#1f6feb" Foreground="White" Padding="10,5" FontSize="11"/>
+                            </Grid>
+                            <Border Background="#0d1117" CornerRadius="6" Height="180" BorderBrush="#30363d" BorderThickness="1">
+                                <ScrollViewer x:Name="LogScrollViewer" VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding LogMessages}" Margin="8">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" Foreground="#8b949e" FontSize="11" 
+                                                           FontFamily="Consolas, Monaco, monospace"
+                                                           TextWrapping="Wrap" Margin="0,2"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Border>
+                            <TextBlock Text="💡 Cliquez sur 'Copier' pour envoyer les logs en cas de problème" 
+                                       Foreground="#6e7681" FontSize="10" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Historique GPS -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#30363d" BorderThickness="1">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="📚" FontSize="16"/>
+                                    <TextBlock Text="Historique GPS" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                                    <TextBlock Text="{Binding History.Count, StringFormat='({0})'}" Foreground="#6e7681" FontSize="12" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="💾 Export CSV" Command="{Binding ExportHistoryCommand}"
+                                        Background="#238636" Foreground="White" Padding="8,4" FontSize="10" Margin="0,0,4,0"/>
+                                <Button Grid.Column="2" Content="🗑️ Vider" Command="{Binding ClearHistoryCommand}"
+                                        Background="#da3633" Foreground="White" Padding="8,4" FontSize="10"/>
+                            </Grid>
+                            <Border Background="#0d1117" CornerRadius="6" Height="150" BorderBrush="#30363d" BorderThickness="1">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding History}" Margin="6">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#161b22" CornerRadius="4" Padding="8" Margin="0,3"
+                                                        BorderBrush="#30363d" BorderThickness="1">
+                                                    <Grid ColumnDefinitions="Auto,*">
+                                                        <TextBlock Grid.Column="0" Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" 
+                                                                   Foreground="#58a6ff" FontFamily="Consolas" FontSize="10" Margin="0,0,8,0"/>
+                                                        <StackPanel Grid.Column="1">
+                                                            <TextBlock Foreground="#c9d1d9" FontSize="11">
+                                                                <Run Text="{Binding Action}" FontWeight="SemiBold"/>
+                                                                <Run Text=" - " Foreground="#6e7681"/>
+                                                                <Run Text="{Binding Details}" Foreground="#8b949e"/>
+                                                            </TextBlock>
+                                                            <TextBlock FontSize="9" Foreground="#6e7681">
+                                                                <Run Text="{Binding Latitude, StringFormat='{}{0:F6}'}"/>
+                                                                <Run Text=", "/>
+                                                                <Run Text="{Binding Longitude, StringFormat='{}{0:F6}'}"/>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Border>
+                            <TextBlock Text="💾 L'historique est exportable au format CSV sur le Bureau" 
+                                       Foreground="#6e7681" FontSize="10" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    
+                    <!-- Aide raccourcis clavier -->
+                    <Border Background="#21262d" CornerRadius="10" Padding="14" BorderBrush="#1f6feb" BorderThickness="1">
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="⌨️" FontSize="16"/>
+                                <TextBlock Text="Raccourcis clavier" FontWeight="SemiBold" Foreground="#c9d1d9" FontSize="14"/>
+                            </StackPanel>
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,*">
+                                <!-- Colonne 1 -->
+                                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="Space" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Pause/Reprise"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="Cmd+S" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Sauver favori"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="Cmd+D" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Démarrer tunnel"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="A/B" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Sélectionner Point A/B"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="C" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Effacer trajet"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                
+                                <!-- Colonne 2 -->
+                                <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="1/2/3" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Mode transport"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="F5" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Actualiser"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="Cmd+E" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Export historique"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="Cmd+T" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Toggle thème"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,2">
+                                    <TextBlock Foreground="#8b949e" FontSize="10">
+                                        <Run Text="Cmd+I" Foreground="#58a6ff" FontFamily="Consolas"/>
+                                        <Run Text=" - Importer GPX"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+        
+        <!-- Panneau droit - Carte -->
+        <Grid Grid.Column="1">
+            <mapsui:MapControl x:Name="MapControl"/>
+            
+            <!-- Indicateur de coordonnées sur la carte -->
+            <Border Background="#161b22ee" CornerRadius="8" Padding="12" 
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16"
+                    BorderBrush="#30363d" BorderThickness="1">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="📍 Position sélectionnée" Foreground="#8b949e" FontSize="11"/>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding Latitude, StringFormat='{}{0:F6}'}" Foreground="#c9d1d9" FontFamily="Consolas"/>
+                        <TextBlock Text="," Foreground="#6e7681"/>
+                        <TextBlock Text="{Binding Longitude, StringFormat='{}{0:F6}'}" Foreground="#c9d1d9" FontFamily="Consolas"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            
+            <!-- Instructions overlay si pas d'appareil -->
+            <Border Background="#0d1117ee" IsVisible="{Binding IsDeviceNotConnected}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="550">
+                    <Border Background="#21262d" CornerRadius="16" Padding="32" BorderBrush="#30363d" BorderThickness="1">
+                        <StackPanel Spacing="24">
+                            <TextBlock Text="🔧 Configuration requise" FontSize="26" FontWeight="Bold" 
+                                       Foreground="#c9d1d9" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Suivez ces étapes pour connecter votre iPhone" 
+                                       Foreground="#8b949e" HorizontalAlignment="Center"/>
+                            
+                            <StackPanel Spacing="16">
+                                <Border Background="#0d1117" CornerRadius="10" Padding="16">
+                                    <StackPanel Orientation="Horizontal" Spacing="14">
+                                        <Border Background="#238636" CornerRadius="20" Width="40" Height="40">
+                                            <TextBlock Text="1" Foreground="White" FontWeight="Bold" 
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="Activer le mode développeur" Foreground="#c9d1d9" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Réglages → Confidentialité → Mode développeur" 
+                                                       Foreground="#8b949e" FontSize="12"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <Border Background="#0d1117" CornerRadius="10" Padding="16">
+                                    <StackPanel Orientation="Horizontal" Spacing="14">
+                                        <Border Background="#1f6feb" CornerRadius="20" Width="40" Height="40">
+                                            <TextBlock Text="2" Foreground="White" FontWeight="Bold" 
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="Connecter l'iPhone via USB" Foreground="#c9d1d9" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Utilisez un câble Lightning ou USB-C officiel" 
+                                                       Foreground="#8b949e" FontSize="12"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <Border Background="#0d1117" CornerRadius="10" Padding="16">
+                                    <StackPanel Orientation="Horizontal" Spacing="14">
+                                        <Border Background="#a371f7" CornerRadius="20" Width="40" Height="40">
+                                            <TextBlock Text="3" Foreground="White" FontWeight="Bold" 
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="Démarrer le tunnel" Foreground="#c9d1d9" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Cliquez sur '▶ Démarrer' dans le panneau Tunnel" 
+                                                       Foreground="#8b949e" FontSize="12"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <Border Background="#0d1117" CornerRadius="10" Padding="16">
+                                    <StackPanel Orientation="Horizontal" Spacing="14">
+                                        <Border Background="#f0883e" CornerRadius="20" Width="40" Height="40">
+                                            <TextBlock Text="4" Foreground="White" FontWeight="Bold" 
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="Accepter le jumelage" Foreground="#c9d1d9" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Appuyez sur 'Faire confiance' sur votre iPhone" 
+                                                       Foreground="#8b949e" FontSize="12"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            
+                            <Button Content="🔄 Rechercher les appareils" Command="{Binding RefreshDevicesCommand}"
+                                    Background="#238636" Foreground="White" Padding="24,14" 
+                                    HorizontalAlignment="Center" FontWeight="Bold" FontSize="14"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
